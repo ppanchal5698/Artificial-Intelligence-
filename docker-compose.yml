@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  churn-predictor:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ann-classifier
+    ports:
+      - "8501:8501"
+    environment:
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./models:/app/models:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; s=socket.socket(); s.connect(('localhost', 8501)); s.close()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
